@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import Order from '../../models/order.js';
-import sendOrderStatusEmail from '../../src/services/orderStatusEmail.js';
+import {Order} from '../../models/order.js';
+import {sendOrderStatusEmail} from '../../services/orderStatusEmail.js';
 
 // Admin: update order status
 export const updateOrderStatus = async (req, res) => {

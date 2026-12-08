@@ -8,7 +8,7 @@ export const paymentTransitions = {
     refunded: [],
 };
 
-const updatePaymentStatus = async (req, res) => {
+export const updatePaymentStatus = async (req, res) => {
     try {
         const { id } = req.params;
         const { paymentStatus } = req.body;

@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { Order } from '../../models/order.js';
 import { Product } from '../../models/productModel.js';
 import { User } from '../../models/Users.js';
-import { sendOrderStatusEmail } from '../../src/services/orderStatusEmail.js';
+import { sendOrderStatusEmail } from '../../services/orderStatusEmail.js';
 
 // Cancel an order and restore product inventory
 
