@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-
+const {Schema} = mongoose;
 // schema for individual cart items
 const cartItemSchema = new Schema(
     {

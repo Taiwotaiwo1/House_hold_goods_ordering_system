@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-
+ const {Schema} = mongoose;
 // Individual products contained in an order
 const orderItemSchema = new Schema(
   {
