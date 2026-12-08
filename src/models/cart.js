@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 // schema for individual cart items
-const cartItemSchema = new mongoose.Schema(
+const cartItemSchema = new Schema(
     {
     product:{
         type: mongoose.Schema.Types.ObjectId,
@@ -22,7 +22,7 @@ const cartItemSchema = new mongoose.Schema(
 );
 
 // Main cart schema
-const cartSchema = new mongoose.Schema(
+const cartSchema = new Schema(
     {
         user:{
             type: mongoose.Schema.Types.ObjectId,
