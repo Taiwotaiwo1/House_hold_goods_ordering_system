@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 // Individual products contained in an order
-const orderItemSchema = new mongoose.Schema(
+const orderItemSchema = new Schema(
   {
     product: {
       type: mongoose.Schema.Types.ObjectId,
