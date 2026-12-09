@@ -6,6 +6,7 @@ import productsRoutes from './src/routes/productsRoutes.js'
 import authRoutes  from './src/routes/authRoutes.js' 
 import cartRoutes from "./src/routes/cartRoutes.js";
 import orderRoutes from "./src/routes/orderRoutes.js"
+import aiRoutes from "./src/routes/aiRoutes.js"
 
 dotenv.config();
 
@@ -28,6 +29,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/products', productsRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes)
+app.use('/api/ai', aiRoutes);
+
 
 app.get('/', (req, res)=>{
     res.status(200).json({
