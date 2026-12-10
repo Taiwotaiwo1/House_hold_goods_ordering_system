@@ -240,7 +240,7 @@ Before running the application, ensure you have:
 
 1. Clone the Repository
 
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Taiwotaiwo1/House_hold_goods_ordering_system.git House_hold_goods_ordering_system
 
 2. Navigate to the Project Directory
 
@@ -647,7 +647,7 @@ Recommended Testing Sequence
 11. Retrieve all orders.
 12. Update order and payment statuses.
 13. Retrieve order summaries.
-14. Test the Groq AI chat endpoint.
+14. Test the Groq AI chat endpoint and its product recommendations.
 
 Use valid authentication tokens when testing protected endpoints.
 
@@ -674,7 +674,6 @@ Future Improvements
 
 Potential improvements to extend the system include:
 
-- Connect the Groq AI assistant directly to MongoDB product data.
 - Implement intelligent product recommendations based on customer budgets and preferences.
 - Add automated testing.
 - Integrate payment gateway processing.
