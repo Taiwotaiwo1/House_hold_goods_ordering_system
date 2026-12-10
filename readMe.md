@@ -8,22 +8,22 @@ The system also integrates Groq AI to provide an AI-powered shopping assistant f
 
 Table of Contents
 
-1. "Project Overview" (#project-overview)
-2. "Key Features" (#key-features)
-3. "Technology Stack" (#technology-stack)
-4. "Project Structure" (#project-structure)
-5. "Installation and Setup" (#installation-and-setup)
-6. "Environment Variables" (#environment-variables)
-7. "Running the Application" (#running-the-application)
-8. "API Documentation" (#api-documentation)
-9. "Authentication and Authorization" (#authentication-and-authorization)
-10. "Database Models" (#database-models)
-11. "Groq AI Integration" (#groq-ai-integration)
-12. "Email Notification System" (#email-notification-system)
-13. "Error Handling" (#error-handling)
-14. "Testing" (#testing)
-15. "Security Considerations" (#security-considerations)
-16. "Future Improvements" (#future-improvements)
+1. Project Overview
+2. Key Features
+3. Technology Stack
+4. Project Structure
+5. Installation and Setup
+6. Environment Variables" 
+7. Running the Application
+8. API Documentation
+9. Authentication and Authorization
+10.Database Models
+11. Groq AI Integration
+12. Email Notification System
+13. Error Handling
+14. Testing
+15. Security Considerations
+16. Future Improvements
 
 ---
 
