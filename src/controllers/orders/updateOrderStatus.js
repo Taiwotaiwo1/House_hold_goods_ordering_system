@@ -1,6 +1,6 @@
-import mongoose from 'mongoose';
-import {Order} from '../../models/order.js';
-import {sendOrderStatusEmail} from '../../services/orderStatusEmail.js';
+import mongoose from "mongoose";
+import { Order } from "../../models/order.js";
+import { sendOrderStatusEmail } from "../../services/orderStatusEmail.js";
 
 // Admin: update order status
 export const updateOrderStatus = async (req, res) => {
@@ -12,16 +12,16 @@ export const updateOrderStatus = async (req, res) => {
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid order ID.',
+        message: "Invalid order ID.",
       });
     }
 
     //  Define permitted status transitions
     const statusTransitions = {
-      pending: ['confirmed'],
-      confirmed: ['processing'],
-      processing: ['shipped'],
-      shipped: ['delivered'],
+      pending: ["confirmed"],
+      confirmed: ["processing"],
+      processing: ["shipped"],
+      shipped: ["delivered"],
       delivered: [],
       cancelled: [],
     };
@@ -30,12 +30,12 @@ export const updateOrderStatus = async (req, res) => {
     const allowedStatuses = Object.keys(statusTransitions);
 
     if (
-      typeof orderStatus !== 'string' ||
+      typeof orderStatus !== "string" ||
       !allowedStatuses.includes(orderStatus)
     ) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid order status.',
+        message: "Invalid order status.",
         allowedStatuses,
       });
     }
@@ -46,7 +46,7 @@ export const updateOrderStatus = async (req, res) => {
     if (!order) {
       return res.status(404).json({
         success: false,
-        message: 'Order not found.',
+        message: "Order not found.",
       });
     }
 
@@ -74,20 +74,22 @@ export const updateOrderStatus = async (req, res) => {
         $set: {
           orderStatus,
         },
-      }
+      },
     );
 
     // Detect a concurrent status update
     if (updateResult.matchedCount === 0) {
       return res.status(409).json({
         success: false,
-        message: 'Order status has changed. Refresh and try again.',
+        message: "Order status has changed. Refresh and try again.",
       });
     }
 
     //  Retrieve the updated order and customer details
-    const updatedOrder = await Order.findById(id)
-      .populate('user', 'name email');
+    const updatedOrder = await Order.findById(id).populate(
+      "user",
+      "name email",
+    );
 
     //  Send status notification email
     // Email failure must not undo the successful status update.
@@ -95,47 +97,37 @@ export const updateOrderStatus = async (req, res) => {
       const customer = updatedOrder.user;
 
       if (customer?.email) {
-        const emailResult = await sendOrderStatusEmail(
-          updatedOrder,
-          customer
-        );
+        const emailResult = await sendOrderStatusEmail(updatedOrder, customer);
 
         if (emailResult.success) {
           console.log(
-            'Order status email sent successfully:',
-            emailResult.data.id
+            "Order status email sent successfully:",
+            emailResult.data.id,
           );
         } else {
-          console.error(
-            'Order status email failed:',
-            emailResult.error
-          );
+          console.error("Order status email failed:", emailResult.error);
         }
       } else {
-        console.warn('Customer email address not found.');
+        console.warn("Customer email address not found.");
       }
     } catch (emailError) {
-      console.error(
-        'Order status email error:',
-        emailError
-      );
+      console.error("Order status email error:", emailError);
     }
 
     //  Return successful response
     return res.status(200).json({
       success: true,
-      message: 'Order status updated successfully.',
+      message: "Order status updated successfully.",
       previousStatus: currentStatus,
       newStatus: updatedOrder.orderStatus,
       order: updatedOrder,
     });
-
   } catch (error) {
-    console.error('Update order status error:', error);
+    console.error("Update order status error:", error);
 
     return res.status(500).json({
       success: false,
-      message: 'Unable to update order status.',
+      message: "Unable to update order status.",
     });
   }
 };

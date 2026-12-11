@@ -1,9 +1,9 @@
-import mongoose from 'mongoose';
-import {Cart} from '../models/cart.js';
-import {Order} from '../models/order.js';
-import {Product} from '../models/productModel.js';
-import {sendOrderConfirmationEmail} from '.././services/orderEmail.js';
-import {User} from '../models/Users.js';
+import mongoose from "mongoose";
+import { Cart } from "../models/cart.js";
+import { Order } from "../models/order.js";
+import { Product } from "../models/productModel.js";
+import { sendOrderConfirmationEmail } from ".././services/orderEmail.js";
+import { User } from "../models/Users.js";
 
 export const placeOrder = async (req, res) => {
   const session = await mongoose.startSession();
@@ -15,40 +15,36 @@ export const placeOrder = async (req, res) => {
     if (!shippingAddress || !paymentMethod) {
       return res.status(400).json({
         success: false,
-        message: 'Shipping address and payment method are required.',
+        message: "Shipping address and payment method are required.",
       });
     }
 
     const requiredAddressFields = [
-      'fullName',
-      'phone',
-      'street',
-      'city',
-      'state',
-      'country',
+      "fullName",
+      "phone",
+      "street",
+      "city",
+      "state",
+      "country",
     ];
 
     const missingAddressField = requiredAddressFields.some(
-      (field) => !shippingAddress[field]?.trim()
+      (field) => !shippingAddress[field]?.trim(),
     );
 
     if (missingAddressField) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide a complete shipping address.',
+        message: "Please provide a complete shipping address.",
       });
     }
 
-    const allowedPaymentMethods = [
-      'cash_on_delivery',
-      'bank_transfer',
-      'card',
-    ];
+    const allowedPaymentMethods = ["cash_on_delivery", "bank_transfer", "card"];
 
     if (!allowedPaymentMethods.includes(paymentMethod)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid payment method.',
+        message: "Invalid payment method.",
       });
     }
 
@@ -60,11 +56,11 @@ export const placeOrder = async (req, res) => {
       const cart = await Cart.findOne({
         user: req.user._id,
       })
-        .populate('items.product')
+        .populate("items.product")
         .session(session);
 
       if (!cart || cart.items.length === 0) {
-        const error = new Error('Your cart is empty.');
+        const error = new Error("Your cart is empty.");
         error.statusCode = 400;
         throw error;
       }
@@ -78,18 +74,13 @@ export const placeOrder = async (req, res) => {
         const requestedQuantity = cartItem.quantity;
 
         if (!product) {
-          const error = new Error(
-            'A product in your cart no longer exists.'
-          );
+          const error = new Error("A product in your cart no longer exists.");
           error.statusCode = 400;
           throw error;
         }
 
-        if (
-          !Number.isInteger(requestedQuantity) ||
-          requestedQuantity < 1
-        ) {
-          const error = new Error('Invalid product quantity.');
+        if (!Number.isInteger(requestedQuantity) || requestedQuantity < 1) {
+          const error = new Error("Invalid product quantity.");
           error.statusCode = 400;
           throw error;
         }
@@ -103,13 +94,11 @@ export const placeOrder = async (req, res) => {
           {
             $inc: { quantity: -requestedQuantity },
           },
-          { session }
+          { session },
         );
 
         if (stockUpdate.matchedCount === 0) {
-          const error = new Error(
-            `Insufficient stock for ${product.name}.`
-          );
+          const error = new Error(`Insufficient stock for ${product.name}.`);
           error.statusCode = 400;
           throw error;
         }
@@ -138,12 +127,12 @@ export const placeOrder = async (req, res) => {
             items: orderItems,
             shippingAddress,
             paymentMethod,
-            paymentStatus: 'pending',
-            orderStatus: 'pending',
+            paymentStatus: "pending",
+            orderStatus: "pending",
             totalAmount,
           },
         ],
-        { session }
+        { session },
       );
 
       createdOrder = orders[0];
@@ -153,62 +142,55 @@ export const placeOrder = async (req, res) => {
       await cart.save({ session });
     });
 
-// 8. Transaction has committed successfully.
+    // 8. Transaction has committed successfully.
     // Send confirmation email outside the transaction.
 
     try {
-      console.log('Created order ID:', createdOrder?._id);
-      console.log('Authenticated user ID:', req.user._id);
+      console.log("Created order ID:", createdOrder?._id);
+      console.log("Authenticated user ID:", req.user._id);
 
-      const customer = await User.findById(req.user._id)
-        .select('name email');
-        console.log('Authenticated user:', req.user);
-        console.log('Customer from database:', customer)
+      const customer = await User.findById(req.user._id).select("name email");
+      console.log("Authenticated user:", req.user);
+      console.log("Customer from database:", customer);
 
-      console.log('Customer retrieved:', {
+      console.log("Customer retrieved:", {
         name: customer?.name,
         email: customer?.email,
       });
 
       if (!customer || !customer.email) {
-        console.warn('Customer email address not found.');
+        console.warn("Customer email address not found.");
       } else {
         const emailResult = await sendOrderConfirmationEmail(
           createdOrder,
-          customer
+          customer,
         );
 
         if (emailResult.success) {
           console.log(
-            'Order confirmation email sent successfully:',
-            emailResult.data.id
+            "Order confirmation email sent successfully:",
+            emailResult.data.id,
           );
         } else {
-          console.error(
-            'Order confirmation email failed:',
-            emailResult.error
-          );
+          console.error("Order confirmation email failed:", emailResult.error);
         }
       }
     } catch (emailError) {
-      console.error(
-        'Order confirmation email error:',
-        emailError
-      );
+      console.error("Order confirmation email error:", emailError);
     }
 
     // 9. Return successful response
     return res.status(201).json({
       success: true,
-      message: 'Order placed successfully.',
+      message: "Order placed successfully.",
       order: createdOrder,
     });
   } catch (error) {
-    console.error('Place order error:', error);
+    console.error("Place order error:", error);
 
     return res.status(error.statusCode || 500).json({
       success: false,
-      message: error.message || 'Unable to place order.',
+      message: error.message || "Unable to place order.",
     });
   } finally {
     // 10. Always close the transaction session

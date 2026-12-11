@@ -1,16 +1,11 @@
-import {Order} from '../../models/order.js';
+import { Order } from "../../models/order.js";
 
 // Admin: retrieve all customer orders
 
 export const getAllOrders = async (req, res) => {
   try {
     //  Read query parameters
-    const {
-      orderStatus,
-      paymentStatus,
-      page = 1,
-      limit = 10,
-    } = req.query;
+    const { orderStatus, paymentStatus, page = 1, limit = 10 } = req.query;
 
     // Validate pagination
     const currentPage = Number(page);
@@ -25,45 +20,34 @@ export const getAllOrders = async (req, res) => {
     ) {
       return res.status(400).json({
         success: false,
-        message: 'Page must be positive and limit must be between 1 and 100.',
+        message: "Page must be positive and limit must be between 1 and 100.",
       });
     }
 
     // Validate order status
     const allowedOrderStatuses = [
-      'pending',
-      'confirmed',
-      'processing',
-      'shipped',
-      'delivered',
-      'cancelled',
+      "pending",
+      "confirmed",
+      "processing",
+      "shipped",
+      "delivered",
+      "cancelled",
     ];
 
-    if (
-      orderStatus &&
-      !allowedOrderStatuses.includes(orderStatus)
-    ) {
+    if (orderStatus && !allowedOrderStatuses.includes(orderStatus)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid order status filter.',
+        message: "Invalid order status filter.",
       });
     }
 
     //  Validate payment status
-    const allowedPaymentStatuses = [
-      'pending',
-      'paid',
-      'failed',
-      'refunded',
-    ];
+    const allowedPaymentStatuses = ["pending", "paid", "failed", "refunded"];
 
-    if (
-      paymentStatus &&
-      !allowedPaymentStatuses.includes(paymentStatus)
-    ) {
+    if (paymentStatus && !allowedPaymentStatuses.includes(paymentStatus)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid payment status filter.',
+        message: "Invalid payment status filter.",
       });
     }
 
@@ -84,7 +68,7 @@ export const getAllOrders = async (req, res) => {
     // Retrieve orders and total matching records
     const [orders, totalOrders] = await Promise.all([
       Order.find(filter)
-        .populate('user', 'name email')
+        .populate("user", "name email")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(pageLimit),
@@ -95,7 +79,7 @@ export const getAllOrders = async (req, res) => {
     //Return results
     return res.status(200).json({
       success: true,
-      message: 'All orders retrieved successfully.',
+      message: "All orders retrieved successfully.",
       pagination: {
         totalOrders,
         currentPage,
@@ -105,13 +89,12 @@ export const getAllOrders = async (req, res) => {
       count: orders.length,
       orders,
     });
-
   } catch (error) {
-    console.error('Get all orders error:', error);
+    console.error("Get all orders error:", error);
 
     return res.status(500).json({
       success: false,
-      message: 'Unable to retrieve orders.',
+      message: "Unable to retrieve orders.",
     });
   }
 };
