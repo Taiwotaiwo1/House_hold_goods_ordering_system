@@ -1,29 +1,29 @@
-import {sendEmail} from './emailService.js';
+import { sendEmail } from "./emailService.js";
 
 const statusMessages = {
   confirmed: {
-    subject: 'Your Order Has Been Confirmed',
-    message: 'Your order has been confirmed and is being prepared.',
+    subject: "Your Order Has Been Confirmed",
+    message: "Your order has been confirmed and is being prepared.",
   },
 
   processing: {
-    subject: 'Your Order Is Being Processed',
-    message: 'Your order is currently being processed.',
+    subject: "Your Order Is Being Processed",
+    message: "Your order is currently being processed.",
   },
 
   shipped: {
-    subject: 'Your Order Has Been Shipped',
-    message: 'Your order has been shipped and is on its way.',
+    subject: "Your Order Has Been Shipped",
+    message: "Your order has been shipped and is on its way.",
   },
 
   delivered: {
-    subject: 'Your Order Has Been Delivered',
-    message: 'Your order has been successfully delivered.',
+    subject: "Your Order Has Been Delivered",
+    message: "Your order has been successfully delivered.",
   },
 
   cancelled: {
-    subject: 'Your Order Has Been Cancelled',
-    message: 'Your order has been cancelled.',
+    subject: "Your Order Has Been Cancelled",
+    message: "Your order has been cancelled.",
   },
 };
 
@@ -33,7 +33,7 @@ export const sendOrderStatusEmail = async (order, customer) => {
   if (!statusDetails) {
     return {
       success: false,
-      error: new Error('No email template exists for this order status.'),
+      error: new Error("No email template exists for this order status."),
     };
   }
 
@@ -41,7 +41,7 @@ export const sendOrderStatusEmail = async (order, customer) => {
     <div style="font-family: Arial, sans-serif; line-height: 1.6;">
       <h2>${statusDetails.subject}</h2>
 
-      <p>Hello ${customer.name || 'Customer'},</p>
+      <p>Hello ${customer.name || "Customer"},</p>
 
       <p>${statusDetails.message}</p>
 

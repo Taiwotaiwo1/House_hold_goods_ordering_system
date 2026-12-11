@@ -1,5 +1,5 @@
-import mongoose from 'mongoose';
-import {Order} from '../../models/order.js';
+import mongoose from "mongoose";
+import { Order } from "../../models/order.js";
 
 // Get a single order belonging to the logged-in customer
 export const getOrderById = async (req, res) => {
@@ -10,9 +10,9 @@ export const getOrderById = async (req, res) => {
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid order ID.',
+        message: "Invalid order ID.",
       });
-    }  
+    }
 
     //  Find the order and verify ownership
     const order = await Order.findOne({
@@ -24,23 +24,22 @@ export const getOrderById = async (req, res) => {
     if (!order) {
       return res.status(404).json({
         success: false,
-        message: 'Order not found.',
+        message: "Order not found.",
       });
     }
 
     //  Return order details
     return res.status(200).json({
       success: true,
-      message: 'Order retrieved successfully.',
+      message: "Order retrieved successfully.",
       order,
     });
-
   } catch (error) {
-    console.error('Get order by ID error:', error);
+    console.error("Get order by ID error:", error);
 
     return res.status(500).json({
       success: false,
-      message: 'Unable to retrieve order.',
+      message: "Unable to retrieve order.",
     });
   }
 };

@@ -1,20 +1,24 @@
-import {sendEmail} from './emailService.js';
+import { sendEmail } from "./emailService.js";
 
 export const sendOrderConfirmationEmail = async (order, customer) => {
-    const itemsHtml = order.items.map((item) => `
+  const itemsHtml = order.items
+    .map(
+      (item) => `
         <tr>
             <td>${item.productName}</td>
             <td>${item.quantity}</td>
             <td>₦${item.price.toLocaleString()}</td>
             <td>₦${item.subtotal.toLocaleString()}</td>
         </tr>
-    `).join('');
+    `,
+    )
+    .join("");
 
-    const html = `
+  const html = `
         <div style="font-family: Arial, sans-serif; line-height: 1.6;">
             <h2>Thank you for your order!</h2>
 
-            <p>Hello ${customer.name || 'Customer'},</p>
+            <p>Hello ${customer.name || "Customer"},</p>
 
             <p>Your order has been successfully placed.</p>
 
@@ -50,9 +54,9 @@ export const sendOrderConfirmationEmail = async (order, customer) => {
         </div>
     `;
 
-    return sendEmail({
-        to: customer.email,
-        subject: `Order Confirmation - ${order._id}`,
-        html,
-    });
+  return sendEmail({
+    to: customer.email,
+    subject: `Order Confirmation - ${order._id}`,
+    html,
+  });
 };

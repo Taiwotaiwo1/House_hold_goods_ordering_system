@@ -1,4 +1,4 @@
-import { getGroqClient } from '../config/groq.js';
+import { getGroqClient } from "../config/groq.js";
 
 const SYSTEM_PROMPT = `
 You are a friendly and helpful AI shopping assistant
@@ -20,46 +20,47 @@ Important rules:
 `;
 
 export const generateAIResponse = async (message, history = []) => {
-    try {
-        const groq = getGroqClient();
+  try {
+    const groq = getGroqClient();
 
-        // Keep only valid conversation messages.
-        const conversationHistory = history
-            .filter(
-                (item) =>
-                    ['user', 'assistant'].includes(item.role) &&
-                    typeof item.content === 'string'
-            )
-            .slice(-10)
-            .map((item) => ({
-                role: item.role,
-                content: item.content,
-            }));
+    // Keep only valid conversation messages.
+    const conversationHistory = history
+      .filter(
+        (item) =>
+          ["user", "assistant"].includes(item.role) &&
+          typeof item.content === "string",
+      )
+      .slice(-10)
+      .map((item) => ({
+        role: item.role,
+        content: item.content,
+      }));
 
-        const completion = await groq.chat.completions.create({
-            model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+    const completion = await groq.chat.completions.create({
+      model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
 
-            messages: [
-                {
-                    role: 'system',
-                    content: SYSTEM_PROMPT,
-                },
-                ...conversationHistory,
-                {
-                    role: 'user',
-                    content: message,
-                },
-            ],
+      messages: [
+        {
+          role: "system",
+          content: SYSTEM_PROMPT,
+        },
+        ...conversationHistory,
+        {
+          role: "user",
+          content: message,
+        },
+      ],
 
-            temperature: 0.7,
-            max_completion_tokens: 700,
-        });
+      temperature: 0.7,
+      max_completion_tokens: 700,
+    });
 
-        return completion.choices[0]?.message?.content || 
-            'Sorry, I could not generate a response.';
-
-    } catch (error) {
-        console.error('Groq AI service error:', error.message);
-        throw error;
-    }
+    return (
+      completion.choices[0]?.message?.content ||
+      "Sorry, I could not generate a response."
+    );
+  } catch (error) {
+    console.error("Groq AI service error:", error.message);
+    throw error;
+  }
 };
