@@ -1,6 +1,6 @@
 # HOUSE_HOLD_GOODS_ORDER_MANAGEMENT_SYSTEM
 
-REST API for **HOUSE_HOLD_GOODS_ORDERING**, an Online Shopping platform: verified customers, goods added to carts, ordered goods as well as tracking the payment and delivery processing, instant message for goods ordered and payments made py customers.
+REST API for **HOUSE_HOLD_GOODS_ORDERING**, An Online Shopping platform: verified customers, goods added to carts, ordered goods as well as tracking the payment and delivery processing, instant message for goods ordered and payments made py customers.
 
 - **Stack:** Node.js, Express 5, MongoDB (Mongoose), JWT, bcryptjs, express-validator, Nodemailer (Gmail), node-cron
 - **Base URL:** `http://localhost:5000/api/`
@@ -101,15 +101,15 @@ Lists also return `pagination: { page, limit, total, pages }`.
 |           |         PATCH:  /api/orders/order_id/status                |           |
 |           |         PATCH:  /api/orders/order_id/payment               |           |
 |           |         PATCH:  /api/orders/summary                        |           |
-|           |                                                            |           |                   |-----------|------------------------------------------------------------|-----------|             
+|           |                                                            |           |                               
 |   Cart    |        POST:    /api/cart/add                              | PUBLIC    |
 |           |        GET:     /api/cart                                  |           |
 |           |        PATCH:   /api/cart/product_id                       |           |
 |           |        DELETE:  /api/cart/item/product_id                  |           |
 |           |        DELETE:  /api/cart/clear                            |           |
 |-----------|------------------------------------------------------------|-----------|
-|   Order   |       POST:	   /api/add                                   | PUBBLIC   |
-|           |       POST:	   /api/orders                                |           |
-|           |       GET:	   /api/orders/my-orders                      |           | 
+|   Order   |       POST:	   /api/add                                    | PUBBLIC   |
+|           |       POST:	   /api/orders                                 |           |
+|           |       GET:	   /api/orders/my-orders                       |           | 
 |           |       PATCH     /api/orders/order_id/cancel                |           |
 |-----------|------------------------------------------------------------|-----------|
