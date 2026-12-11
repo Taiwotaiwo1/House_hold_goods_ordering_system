@@ -1,0 +1,1181 @@
+openapi: 3.0.3
+info:
+  title: House hold goods ordering and management
+  version: 1.0.0
+  description: |
+    API authentication and route protection using JWT.
+
+    **Authentication:** most routes need a token. Get one from `/auth/verify-otp`, `/auth/login`
+    **Authorize** and paste it (without "Bearer").
+
+    **Responses:** success is `{ data }`, plus `message` when useful and `pagination` for lists.
+    Errors are always `{ error: { code, message } }`. Validation errors also include `details`.
+
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Development server
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Enter your JWT token.
+
+  responses:
+    UnauthorizedError:
+      description: Authentication failed or token is missing, invalid, or expired.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              message:
+                type: string
+                example: Invalid or expired token
+
+security:
+  - BearerAuth: []
+
+paths:
+  /protected:
+    get:
+      summary: Access a protected route
+      description: >
+        Validates the JWT token, retrieves the authenticated
+        user from the database, and attaches the user to req.user.
+      tags:
+        - Authentication
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Authentication successful.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Authorized access granted.
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+paths:
+  /admin/dashboard:
+    get:
+      summary: Access admin dashboard
+      description: >
+        Allows only authenticated users with the admin role
+        to access the admin dashboard.
+      tags:
+        - Authorization
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Access granted.
+        '401':
+          description: Authentication required.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: Authentication required
+        '403':
+          description: Insufficient permissions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: You do not have a permission to perform this action
+                    
+components:
+  schemas:
+    User:
+      type: object
+      description: User account information.
+      properties:
+        _id:
+          type: string
+          readOnly: true
+          example: "675a8b1234567890abcdef12"
+
+        name:
+          type: string
+          description: User's full name.
+          example: "John Doe"
+
+        email:
+          type: string
+          format: email
+          description: User's unique email address.
+          example: "john@example.com"
+
+        password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 8
+          description: User password. Never returned in API responses.
+          example: "StrongPass123"
+
+        role:
+          type: string
+          enum:
+            - admin
+            - customer
+          default: customer
+          example: customer
+
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: "2026-12-11T10:30:00.000Z"
+
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: "2026-12-11T10:30:00.000Z"
+
+      required:
+        - name
+        - email
+        - password
+
+    UserResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        user:
+          $ref: '#/components/schemas/User'                              
+
+components:
+  schemas:
+    Product:
+      type: object
+      description: Product information stored in the inventory.
+      properties:
+        _id:
+          type: string
+          readOnly: true
+          example: "675a8b1234567890abcdef12"
+
+        name:
+          type: string
+          description: Product name.
+          example: "Wireless Bluetooth Headphones"
+
+        description:
+          type: string
+          description: Detailed product description.
+          example: "High-quality wireless headphones with noise cancellation."
+
+        price:
+          type: number
+          format: double
+          minimum: 0
+          description: Product selling price.
+          example: 25000
+
+        quantity:
+          type: integer
+          minimum: 0
+          default: 0
+          description: Available product stock.
+          example: 15
+
+        category:
+          type: string
+          description: Product category.
+          example: "Electronics"
+
+        image:
+          type: string
+          format: uri
+          nullable: true
+          description: URL of the product image.
+          example: "https://example.com/images/headphones.jpg"
+
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: "2026-12-11T10:30:00.000Z"
+
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: "2026-12-11T10:30:00.000Z"
+
+      required:
+        - name
+        - description
+        - price
+        - quantity
+        - category
+
+components:
+  schemas:
+    CartItem:
+      type: object
+      description: Individual product entry in a shopping cart.
+      properties:
+        product:
+          type: string
+          description: MongoDB ObjectId referencing a Product.
+          example: "675a8b1234567890abcdef12"
+
+        quantity:
+          type: integer
+          minimum: 1
+          default: 1
+          description: Number of units of the product.
+          example: 2
+
+      required:
+        - product
+        - quantity
+
+    Cart:
+      type: object
+      description: Shopping cart belonging to a registered user.
+      properties:
+        _id:
+          type: string
+          readOnly: true
+          example: "675a8b1234567890abcdef34"
+
+        user:
+          type: string
+          description: MongoDB ObjectId referencing a User.
+          example: "675a8b1234567890abcdef56"
+
+        items:
+          type: array
+          description: List of products in the shopping cart.
+          items:
+            $ref: '#/components/schemas/CartItem'
+          default: []
+
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: "2026-12-11T10:30:00.000Z"
+
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          example: "2026-12-11T10:30:00.000Z"
+
+      required:
+        - user
+        - items
+
+    CartResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Cart retrieved successfully.
+        cart:
+          $ref: '#/components/schemas/Cart'
+{
+  "success": true,
+  "cart": {
+    "user": "675a8b1234567890abcdef56",
+    "items": [
+      {
+        "product": {
+          "_id": "675a8b1234567890abcdef12",
+          "name": "Wireless Headphones",
+          "price": 25000
+        },
+        "quantity": 2
+      }
+    ]
+  }
+}
+
+paths:
+  /api/orders:
+    get:
+      summary: Retrieve all customer orders
+      description: >
+        Allows administrators to retrieve all customer orders,
+        filter by order status and payment status, and paginate results.
+      operationId: getAllOrders
+
+      tags:
+        - Admin Orders
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+        - name: orderStatus
+          in: query
+          required: false
+          description: Filter orders by order status.
+          schema:
+            type: string
+            enum:
+              - pending
+              - confirmed
+              - processing
+              - shipped
+              - delivered
+              - cancelled
+
+        - name: paymentStatus
+          in: query
+          required: false
+          description: Filter orders by payment status.
+          schema:
+            type: string
+            enum:
+              - pending
+              - paid
+              - failed
+              - refunded
+
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+
+        - name: limit
+          in: query
+          required: false
+          description: Number of orders per page (maximum 100).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+
+      responses:
+        '200':
+          description: Orders retrieved successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: All orders retrieved successfully.
+                  pagination:
+                    type: object
+                    properties:
+                      totalOrders:
+                        type: integer
+                        example: 45
+                      currentPage:
+                        type: integer
+                        example: 1
+                      totalPages:
+                        type: integer
+                        example: 5
+                      pageLimit:
+                        type: integer
+                        example: 10
+                  count:
+                    type: integer
+                    example: 10
+                  orders:
+                    type: array
+                    items:
+                      type: object
+                      description: Customer order document.
+                      properties:
+                        _id:
+                          type: string
+                          example: 65f123456789abcdef123456
+                        user:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                              example: John Doe
+                            email:
+                              type: string
+                              example: john@example.com
+                        orderStatus:
+                          type: string
+                          example: processing
+                        paymentStatus:
+                          type: string
+                          example: paid
+                        createdAt:
+                          type: string
+                          format: date-time
+
+        '400':
+          description: Invalid query parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    examples:
+                      invalidPage: Page must be positive and limit must be between 1 and 100.
+                      invalidOrderStatus: Invalid order status filter.
+                      invalidPaymentStatus: Invalid payment status filter.
+
+        '401':
+          description: Authentication required.
+
+        '403':
+          description: Admin access required.
+
+        '500':
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: Unable to retrieve orders.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /api/orders/my-orders:
+    get:
+      summary: Retrieve my orders
+      description: >
+        Retrieves all orders belonging to the currently
+        authenticated customer. Orders are sorted by
+        creation date, with the newest orders first.
+      tags:
+        - Customer Orders
+
+      security:
+        - BearerAuth: []
+
+      responses:
+        '200':
+          description: Customer orders retrieved successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  count:
+                    type: integer
+                    description: Total number of orders retrieved.
+                    example: 2
+                  message:
+                    type: string
+                    example: Orders retrieved successfully.
+                  orders:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+
+        '401':
+          description: Authentication required or invalid token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          description: Unable to retrieve customer orders.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  message:
+                    type: string
+                    example: Unable to retrieve your orders.
+                  error:
+                    type: string
+                    example: Database connection failed.
+
+paths:
+  /api/orders/{id}:
+    get:
+      summary: Retrieve a single customer order
+      description: >
+        Retrieves a specific order belonging to the authenticated
+        customer. Validates the MongoDB ObjectId and verifies
+        order ownership
+paths:
+  /api/orders/summary:
+    get:
+      summary: Retrieve order summary and analytics
+      description: >
+        Retrieves order statistics and sales analytics
+        for the admin dashboard. Calculates total orders,
+        order status distribution, revenue from paid orders,
+        items sold, payment breakdown, and recent orders.
+      tags:
+        - Admin Orders
+
+      security:
+        - BearerAuth: []
+
+      responses:
+        '200':
+          description: Order summary retrieved successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+
+                  message:
+                    type: string
+                    example: Order summary retrieved successfully.
+
+                  summary:
+                    $ref: '#/components/schemas/OrderSummary'
+
+        '401':
+          description: Authentication required or invalid token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '403':
+          description: Administrator permission required.
+
+        '500':
+          description: Server error while retrieving order summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+paths:
+  /api/orders/{id}/status:
+    patch:
+      summary: Update customer order status
+      description: >
+        Allows administrators to update an order's status
+        according to permitted status transitions.
+        Sends an email notification to the customer after
+        a successful update. Email failure does not undo
+        the order status update.
+      tags:
+        - Admin Orders
+
+      security:
+        - BearerAuth: []
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: MongoDB ObjectId of the order.
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: "675a8b1234567890abcdef12"
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateOrderStatusRequest'
+
+      responses:
+        '200':
+          description: Order status updated successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Order status updated successfully.
+                  previousStatus:
+                    type: string
+                    example: pending
+                  newStatus:
+                    type: string
+                    example: confirmed
+                  order:
+                    $ref: '#/components/schemas/Order'
+
+        '400':
+          description: Invalid order ID, invalid status, or prohibited status transition.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateOrderStatusError'
+
+        '401':
+          description: Authentication required or invalid token.
+
+        '403':
+          description: Administrator permission required.
+
+        '404':
+          description: Order not found.
+
+        '409':
+          description: Concurrent order status modification detected.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          description: Unable to update order status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+paths:
+  /api/orders/{id}/payment-status:
+    patch:
+      summary: Update order payment status
+      description: >
+        Allows administrators to update an order's payment
+        status according to permitted payment transitions.
+        Sends a payment status notification email to the
+        customer after a successful update.
+        Email failure does not reverse the payment status update.
+      tags:
+        - Admin Orders
+
+      security:
+        - BearerAuth: []
+
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: MongoDB ObjectId of the order.
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: "675a8b1234567890abcdef12"
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePaymentStatusRequest'
+
+      responses:
+        '200':
+          description: Payment status updated successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Payment status updated successfully.
+                  previousPaymentStatus:
+                    type: string
+                    example: pending
+                  newPaymentStatus:
+                    type: string
+                    example: paid
+                  emailSent:
+                    type: boolean
+                    description: Whether the notification email was successfully submitted.
+                    example: true
+                  order:
+                    $ref: '#/components/schemas/Order'
+
+        '400':
+          description: Invalid order ID, payment status, or prohibited payment transition.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdatePaymentStatusError'
+
+        '401':
+          description: Authentication required or invalid token.
+
+        '403':
+          description: Administrator permission required.
+
+        '404':
+          description: Order not found.
+
+        '409':
+          description: Payment status changed concurrently.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+        '500':
+          description: Server error while updating payment status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  schemas:
+    UpdatePaymentStatusRequest:
+      type: object
+      properties:
+        paymentStatus:
+          type: string
+          description: Requested new payment status.
+          enum:
+            - pending
+            - paid
+            - failed
+            - refunded
+          example: paid
+      required:
+        - paymentStatus
+
+    UpdatePaymentStatusError:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Invalid payment status.
+        allowedStatuses:
+          type: array
+          items:
+            type: string
+          example:
+            - pending
+            - paid
+            - failed
+            - refunded
+      required:
+        - success
+        - message
+
+/api/orders/{id}/cancel:
+    patch:
+      tags:
+        - Orders
+      summary: Cancel an order
+      description: >
+        Allows an authenticated customer to cancel their own order if its
+        current status is pending or confirmed. Product inventory is restored
+        within a MongoDB transaction. A cancellation email is attempted
+        after the transaction commits.
+      operationId: cancelOrder
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: MongoDB ObjectId of the order to cancel.
+          schema:
+            type: string
+            example: "65f1a2b3c4d5e6f789012345"
+      responses:
+        '200':
+          description: Order cancelled and product inventory restored successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Order cancelled successfully. Product stock has been restored.
+                  order:
+                    $ref: '#/components/schemas/Order'
+        '400':
+          description: Invalid order ID or order cannot be cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelOrderError'
+              examples:
+                invalidId:
+                  summary: Invalid order ID
+                  value:
+                    success: false
+                    message: Invalid order ID.
+                cannotCancel:
+                  summary: Order is not cancellable
+                  value:
+                    success: false
+                    message: This order cannot be cancelled because its status is shipped.
+        '401':
+          description: Authentication required or JWT is invalid or expired.
+        '404':
+          description: Order not found or does not belong to the logged-in customer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelOrderError'
+              example:
+                success: false
+                message: Order not found.
+        '409':
+          description: A product in the order no longer exists, so inventory cannot be restored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelOrderError'
+              example:
+                success: false
+                message: Product ABC123 no longer exists. Inventory could not be restored.
+        '500':
+          description: Server or database transaction error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelOrderError'
+              example:
+                success: false
+                message: Unable to cancel order.
+components:
+  schemas:
+    SendEmailRequest:
+      type: object
+      description: Request payload for sending an email.
+      properties:
+        to:
+          type: string
+          format: email
+          description: Recipient's email address.
+          example: "customer@example.com"
+
+        subject:
+          type: string
+          description: Email subject.
+          example: "Order Confirmation"
+
+        html:
+          type: string
+          description: HTML content of the email.
+          example: "<h1>Your order has been confirmed!</h1>"
+
+      required:
+        - to
+        - subject
+        - html
+
+    SendEmailSuccess:
+      type: object
+      description: Successful email delivery submission response.
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          description: Email information returned by Resend.
+          properties:
+            id:
+              type: string
+              example: "abc123-email-id"
+
+    SendEmailError:
+      type: object
+      description: Email sending failure response.
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          description: Error information returned by Resend or the email service.
+
+    EmailServiceResponse:
+      oneOf:
+        - $ref: '#/components/schemas/SendEmailSuccess'
+        - $ref: '#/components/schemas/SendEmailError'
+/ai/chat:
+    post:
+      tags:
+        - AI Assistant
+      summary: Chat with AI shopping assistant
+      description: >
+        Accepts a customer message and optional conversation history,
+        then generates an AI-powered shopping assistant response.
+        The message must not exceed 2000 characters.
+      operationId: chatWithAI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AIChatRequest'
+            example:
+              message: "Can you recommend a good laptop for programming?"
+              history: []
+      responses:
+        '200':
+          description: AI response generated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIChatResponse'
+              example:
+                success: true
+                message: AI response generated successfully.
+                data:
+                  userMessage: "Can you recommend a good laptop for programming?"
+                  aiResponse: "I can help you find a suitable laptop. What is your budget?"
+        '400':
+          description: Invalid message or conversation history.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIChatError'
+              examples:
+                missingMessage:
+                  summary: Missing or invalid message
+                  value:
+                    success: false
+                    message: Please provide a valid message.
+                messageTooLong:
+                  summary: Message exceeds maximum length
+                  value:
+                    success: false
+                    message: Message cannot exceed 2000 characters.
+                invalidHistory:
+                  summary: History is not an array
+                  value:
+                    success: false
+                    message: Conversation history must be an array.
+        '502':
+          description: AI service failed to generate a response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIChatError'
+              example:
+                success: false
+                message: Unable to get a response from the AI assistant. Please try again.
+OrderConfirmationEmailData:
+      type: object
+      required:
+        - order
+        - customer
+      properties:
+        order:
+          type: object
+          required:
+            - _id
+            - items
+            - totalAmount
+            - paymentMethod
+            - orderStatus
+          properties:
+            _id:
+              type: string
+              description: MongoDB order ID.
+            items:
+              type: array
+              items:
+                type: object
+                required:
+                  - productName
+                  - quantity
+                  - price
+                  - subtotal
+                properties:
+                  productName:
+                    type: string
+                  quantity:
+                    type: integer
+                    minimum: 1
+                  price:
+                    type: number
+                    minimum: 0
+                  subtotal:
+                    type: number
+                    minimum: 0
+            totalAmount:
+              type: number
+              minimum: 0
+            paymentMethod:
+              type: string
+            orderStatus:
+              type: string
+        customer:
+          type: object
+          required:
+            - email
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+              format: email
+OrderStatusEmailData:
+      type: object
+      required:
+        - order
+        - customer
+      properties:
+        order:
+          type: object
+          required:
+            - _id
+            - orderStatus
+            - totalAmount
+          properties:
+            _id:
+              type: string
+              description: MongoDB order ID.
+            orderStatus:
+              type: string
+              enum:
+                - confirmed
+                - processing
+                - shipped
+                - delivered
+                - cancelled
+            totalAmount:
+              type: number
+              minimum: 0
+        customer:
+          type: object
+          required:
+            - email
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+              format: email
+
+OrderStatusEmailResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        error:
+          type: string
+          description: Error returned when no email template exists.
+PaymentStatusEmailData:
+      type: object
+      required:
+        - order
+        - customer
+      properties:
+        order:
+          type: object
+          required:
+            - _id
+            - paymentStatus
+            - totalAmount
+          properties:
+            _id:
+              type: string
+              description: MongoDB order ID.
+            paymentStatus:
+              type: string
+              enum:
+                - paid
+                - failed
+                - refunded
+            totalAmount:
+              type: number
+              minimum: 0
+        customer:
+          type: object
+          required:
+            - email
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+              format: email
+
+PaymentStatusEmailResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          description: Email delivery provider result.
+          additionalProperties: true
+        error:
+          type: string
+          description: Explanation when the notification fails.
+          example: Customer email address is missing.
+

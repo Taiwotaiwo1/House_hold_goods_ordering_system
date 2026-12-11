@@ -32,7 +32,7 @@ app.use('/api/orders', orderRoutes)
 app.use('/api/ai', aiRoutes);
 
 
-app.get('/', (req, res)=>{
+app.get('/api', (req, res)=>{
     res.status(200).json({
         message: " Backend API is running",
     })
