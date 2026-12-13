@@ -14,11 +14,14 @@ export const sendOrderConfirmationEmail = async (order, customer) => {
     )
     .join("");
 
-  const html = `
-        <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+  const emailResult = await sendEmail({
+        to: customer.email,
+        subject: `Order Confirmation - ${order._id}`,
+        html: `
+                <div style="font-family: Arial, sans-serif; line-height: 1.6;">
             <h2>Thank you for your order!</h2>
 
-            <p>Hello ${customer.name || "Customer"},</p>
+            <p>Hello ${customer.name || 'Customer'},</p>
 
             <p>Your order has been successfully placed.</p>
 
@@ -51,12 +54,15 @@ export const sendOrderConfirmationEmail = async (order, customer) => {
             <p>We will notify you when your order status changes.</p>
 
             <p>Thank you for shopping with us!</p>
-        </div>
-    `;
-
-  return sendEmail({
-    to: customer.email,
-    subject: `Order Confirmation - ${order._id}`,
-    html,
-  });
+        </div>      
+                `,
+        userId:customer._id,
+        orderId: order._id,
+        emailType:'order_confirmation'
+            });
+    
+            return {
+                success: true,
+                data: emailResult,
+            };
 };
