@@ -60,6 +60,9 @@ export const sendPaymentStatusEmail = async (order, customer) => {
                     <p>Thank you for choosing us.</p>
                 </div>
             `,
+            userId: customer._id,
+            orderId: order._id,
+            emailType:'payment_status'
     });
 
     return {
