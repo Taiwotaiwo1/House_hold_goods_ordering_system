@@ -37,11 +37,14 @@ export const sendOrderStatusEmail = async (order, customer) => {
     };
   }
 
-  const html = `
-    <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+  const emailResult = await sendEmail({
+            to: customer.email,
+            subject: statusDetails.subject,
+            html: `
+            <div style="font-family: Arial, sans-serif; line-height: 1.6;">
       <h2>${statusDetails.subject}</h2>
 
-      <p>Hello ${customer.name || "Customer"},</p>
+      <p>Hello ${customer.name || 'Customer'},</p>
 
       <p>${statusDetails.message}</p>
 
@@ -60,12 +63,15 @@ export const sendOrderStatusEmail = async (order, customer) => {
       </p>
 
       <p>Thank you for shopping with us!</p>
-    </div>
-  `;
+    </div>      
+            `,
+    userId: customer._id,
+    orderId: order._id,
+    emailType:'order_status'
+        });
 
-  return sendEmail({
-    to: customer.email,
-    subject: statusDetails.subject,
-    html,
-  });
+        return {
+            success: true,
+            data: emailResult,
+        };
 };
