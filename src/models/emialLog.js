@@ -89,6 +89,4 @@ emailLogSchema.index({ status: 1, nextRetryAt: 1 });
 emailLogSchema.index({ order: 1, createdAt: -1 });
 emailLogSchema.index({ recipient: 1, createdAt: -1 });
 
-const EmailLog = mongoose.model('EmailLog', emailLogSchema);
-
-export default EmailLog;
+export const EmailLog = mongoose.model('EmailLog', emailLogSchema);
